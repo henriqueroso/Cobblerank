@@ -24,11 +24,6 @@ object CobbleRank : ModInitializer {
         val file = FabricLoader.getInstance().configDir.resolve("cobblerank.properties")
         if (!file.exists()) file.writeText("url=\nchave=\n")
         file.reader().use { config.load(it) }
-        if (config.getProperty("url").isNullOrBlank() || config.getProperty("chave").isNullOrBlank()) {
-            log.warn("Preencha config/cobblerank.properties e reinicie o servidor")
-            return
-        }
-
         CobblemonEvents.POKEMON_CAPTURED.subscribe { e ->
             send(e.player.uuid.toString(), e.player.gameProfile.name, "captura",
                 e.pokemon.species.name, e.pokemon.level, e.pokemon.shiny)
@@ -54,6 +49,10 @@ object CobbleRank : ModInitializer {
         val body = Gson().toJson(mapOf(
             "criado_em" to Instant.now().toString(), "jogador_uuid" to uuid, "jogador" to jogador,
             "tipo" to tipo, "pokemon" to pokemon, "nivel" to nivel, "shiny" to shiny, "oponente" to oponente))
+        if (config.getProperty("url").isNullOrBlank() || config.getProperty("chave").isNullOrBlank()) {
+            FabricLoader.getInstance().gameDir.resolve("cobblerank-eventos.txt").appendText(body + "\n")
+            return
+        }
         val request = HttpRequest.newBuilder(URI.create(config.getProperty("url").trim().trimEnd('/') + "/rest/v1/eventos"))
             .header("apikey", config.getProperty("chave").trim())
             .header("Content-Type", "application/json")
