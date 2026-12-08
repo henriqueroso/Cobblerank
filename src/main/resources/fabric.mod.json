@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblerank",
+  "version": "0.1.0",
+  "name": "CobbleRank",
+  "environment": "*",
+  "entrypoints": { "main": [{ "adapter": "kotlin", "value": "cobblerank.CobbleRank" }] },
+  "depends": { "minecraft": "1.21.1", "cobblemon": ">=1.8.0", "fabric-language-kotlin": "*" }
+}
