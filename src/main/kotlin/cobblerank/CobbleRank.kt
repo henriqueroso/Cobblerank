@@ -14,6 +14,8 @@ import java.net.http.HttpResponse
 import java.time.Instant
 import java.util.Properties
 import kotlin.io.path.*
+import java.nio.file.Files
+import java.nio.file.StandardOpenOption
 
 object CobbleRank : ModInitializer {
     private val log = LoggerFactory.getLogger("cobblerank")
@@ -50,7 +52,12 @@ object CobbleRank : ModInitializer {
             "criado_em" to Instant.now().toString(), "jogador_uuid" to uuid, "jogador" to jogador,
             "tipo" to tipo, "pokemon" to pokemon, "nivel" to nivel, "shiny" to shiny, "oponente" to oponente))
         if (config.getProperty("url").isNullOrBlank() || config.getProperty("chave").isNullOrBlank()) {
-            FabricLoader.getInstance().gameDir.resolve("cobblerank-eventos.txt").appendText(body + "\n")
+            try {
+                Files.writeString(FabricLoader.getInstance().gameDir.resolve("cobblerank-eventos.txt"), body + "\n",
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+            } catch (ex: Exception) {
+                log.error("Falha ao gravar o arquivo local", ex)
+            }
             return
         }
         val request = HttpRequest.newBuilder(URI.create(config.getProperty("url").trim().trimEnd('/') + "/rest/v1/eventos"))
